@@ -70,6 +70,6 @@ theorem conjecture2 (t : ℕ) (ht : Odd t) (ht17 : 17 ≤ t) [NeZero (nV (t - 2)
   exact IsDoublySaturatedRST_of_iso e (dsat_G2 q hq hq15)
 
 
-#print axioms 
+#print axioms conjecture2
 
 end Conjecture2
