@@ -1,50 +1,27 @@
 import RequestProject.TriangleFree
 import RequestProject.LineModel
 
-namespace Conjecture2
+set_option maxHeartbeats 8000000
+set_option maxRecDepth 4000
+namespace DoublySaturated
 
 variable (q : ℕ) [NeZero (nV q)]
 
-/-
-PROVIDED SOLUTION (Lemma 2, independence number; the heart of the proof).
-Pentagon decomposition: write each vertex uniquely as x + i·q, x ∈ [0,q), i ∈ ℤ₅
-("chain" x, "index" i). Within a chain, distance q ∈ D₂ makes indices i, i±1 adjacent
-and distance 2q ∉ D₂ leaves i, i±2 non-adjacent: each chain induces C₅. Across chains
-a < b with δ = b - a ∈ [1, q-1], the pair ((a,i),(b,j)) is adjacent iff
-j - i ≡ f(δ) (mod 5), where
-  f(δ) = 3 for δ ∈ {1,2,4};  f(δ) = 2 for δ ∈ {3} ∪ [5, q-5] ∪ {q-3};
-  f(δ) = 1 for δ ∈ {q-4, q-2, q-1}.
-(Verified by computing ‖δ + cq‖ for c = 0..4 against D₂; each pair of chains has
-exactly one forbidden offset, and offsets 0, 4 are never forbidden.)
-Key identity: f(δ) + f(q-δ) ≡ -1 (mod 5). Unroll labels to ℤ by re-registering a point
-(x, v) at (x + kq, v - k); the identity makes the constraint uniform: for unrolled labels
-y > x with y - x < q, forbidden difference f(y-x).
-Line Lemma: in the "line model" (points (x,v) ∈ ℤ × ℤ₅; per-label C₅-independent;
-distance 1,2,4 forbids difference 3; distance 3 forbids 2; distance ≥ 5 forbids 2),
-every window of w ≥ 7 consecutive labels holds ≤ w+1 points. Proof: finite automaton
-whose state is (last four columns, F) with F = {v+2 : v seen ≥ 5 back} (monotone);
-value iteration shows max (points - w) = 1 for all w ≥ 7 — a finite certificate
-(17167 states) suitable for native_decide; the base case w = 7 and one transition
-inequality suffice by induction.
-Averaging: if an independent set had q+2 points, each point lies in exactly 5 of the q
-cyclic 5-label "seams", so some seam holds ≤ ⌊5(q+2)/q⌋ = 5 points (q > 10); the other
-q-5 consecutive labels form a line-model window (all label distances ≤ q-6) holding
-≤ q-4 points; total ≤ q+1, contradiction.
--/
 /-! ### Reduction of the independence bound to the combinatorial `cyclic_lemma`
 
 We write each vertex `v` in *chain/index* coordinates `(v.val % q, v.val / q)` and collect,
 for each chain `a`, the `ZMod 5` indices occurring in an independent set `s`.  The three
 facts below (partition count, within-chain `C₅`-independence, cross-chain offset rule) turn
-`s` into a valid input for `LineModel.cyclic_lemma`. -/
+`s` into a valid input for `LineModel.cyclic_lemma`.
+
+Only `offset_nat_core` and `within_nat` need distinct proofs per parity; everything else is
+uniform once those two and `cyclic_lemma` take the parity as `Good q`. -/
 
 /-- The cyclic-norm of `↑n - ↑m` written purely arithmetically for `n, m < 5q`. -/
 def coordNorm (n m : ℕ) : ℕ :=
   min ((n + (5 * q - m)) % (5 * q)) (5 * q - (n + (5 * q - m)) % (5 * q))
 
-/-
-`cyclicNorm` of a difference of natural casts, in arithmetic form.
--/
+/-- `cyclicNorm` of a difference of natural casts, in arithmetic form. -/
 theorem cyclicNorm_sub_nat (n m : ℕ) (hn : n < 5 * q) (hm : m < 5 * q) :
     cyclicNorm (nV q) ((n : ZMod (nV q)) - (m : ZMod (nV q))) = coordNorm q n m := by
   unfold cyclicNorm coordNorm;
@@ -64,68 +41,97 @@ theorem G2_adj_coord (n m : ℕ) (hn : n < 5 * q) (hm : m < 5 * q) (hnm : n ≠ 
       ZMod.val_natCast_of_lt (by simpa [nV] using hm)] at this
   simp [hne]
 
-/-
-Cross-chain offset rule (natural-number core): for chains `a < b < q` and indices
+/- Cross-chain offset rule (natural-number core): for chains `a < b < q` and indices
 `i, j < 5`, the vertices `a + i·q` and `b + j·q` are adjacent iff the index offset
-`(j - i) mod 5` equals `fN q (b - a)`.
-
-Offset rule depending only on the chain distance `d` and indices `i, j`.
--/
-set_option maxHeartbeats 4000000 in
+`(j - i) mod 5` equals `fN q (b - a)`.  Odd and even use genuinely different arithmetic. -/
+set_option maxHeartbeats 8000000 in
 omit [NeZero (nV q)] in
-theorem offset_nat_core (hq : Odd q) (hq15 : 15 ≤ q) (d i j : ℕ)
+theorem offset_nat_core (hgood : Good q) (d i j : ℕ)
     (hd1 : 1 ≤ d) (hd : d < q) (hi : i < 5) (hj : j < 5) :
     ((j + 5 - i) % 5 = LineModel.fN q d) ↔
       inD2 q (coordNorm q (i * q) (d + j * q)) := by
-  unfold coordNorm LineModel.fN inD2;
-  -- By definition of $E$, we know that $E = i + 5 - j$.
-  have hE : ∃ E : ℕ, E = i + 5 - j ∧ 1 ≤ E ∧ E ≤ 9 := by
-    grind;
-  obtain ⟨ E, rfl, hE₁, hE₂ ⟩ := hE;
-  -- By definition of $E$, we know that $E * q - d$ is congruent to $i * q + (5 * q - (d + j * q))$ modulo $5 * q$.
-  have h_cong : (i * q + (5 * q - (d + j * q))) % (5 * q) = if (i + 5 - j) ≤ 5 then (i + 5 - j) * q - d else ((i + 5 - j) - 5) * q - d := by
-    split_ifs <;> zify at * <;> norm_num at *;
-    · rw [ Nat.cast_sub, Nat.cast_sub ] <;> push_cast;
-      · rw [ Int.emod_eq_of_lt ] <;> norm_num [ Nat.cast_sub ( by linarith : j ≤ i + 5 ) ] <;> nlinarith;
-      · nlinarith only [ hd, hE₁, Nat.sub_add_cancel ( by linarith : j ≤ i + 5 ) ];
-      · nlinarith only [ hd, hj, ‹_› ];
-    · rw [ Nat.cast_sub ] <;> push_cast;
-      · rw [ Nat.cast_sub ] <;> push_cast;
-        · rw [ Nat.sub_sub, Nat.cast_sub ] <;> push_cast <;> try nlinarith only [ hd, hd1, hq15, ‹_› ] ;
-          rw [ Int.emod_eq_sub_self_emod ] ; ring_nf;
-          rw [ Int.emod_eq_of_lt ] <;> nlinarith only [ hd, hd1, hq15, ‹5 + j < i + 5›, hi, hj ];
-        · exact le_trans hd.le ( Nat.le_mul_of_pos_left _ ( Nat.sub_pos_of_lt ( by omega ) ) );
-      · nlinarith only [ hd, hj ];
-  split_ifs at h_cong <;> simp_all +decide only;
-  · interval_cases _ : i + 5 - j <;> simp_all +decide only;
-    · interval_cases i <;> interval_cases j <;> simp +decide at *;
+  rcases hgood with ⟨hq, hq15⟩ | ⟨hq, hq18⟩
+  · -- odd branch
+    unfold coordNorm LineModel.fN inD2;
+    have hE : ∃ E : ℕ, E = i + 5 - j ∧ 1 ≤ E ∧ E ≤ 9 := by
       grind;
-    · interval_cases i <;> interval_cases j <;> simp +decide at *; all_goals grind;
-    · interval_cases i <;> interval_cases j <;> simp_all +decide only;
-      · grind +qlia;
-      · grind;
-      · grind +splitIndPred;
-    · interval_cases i <;> interval_cases j <;> simp_all +decide only;
-      · grind;
-      · grind;
-      · grind +splitImp;
-      · grind;
-    · interval_cases i <;> interval_cases j <;> simp_all +decide only;
-      · grind;
-      · grind +qlia;
-      · grind;
-      · grind;
-      · grind;
-  · interval_cases _ : i + 5 - j <;> simp_all +decide only;
-    · interval_cases i <;> interval_cases j <;> simp_all +decide only; all_goals grind;
-    · interval_cases i <;> interval_cases j <;> simp_all +decide only; all_goals grind;
-    · interval_cases i <;> interval_cases j <;> simp_all +decide only; all_goals grind;
-    · interval_cases i <;> interval_cases j <;> simp_all +decide only;
-      grind
+    obtain ⟨ E, rfl, hE₁, hE₂ ⟩ := hE;
+    have h_cong : (i * q + (5 * q - (d + j * q))) % (5 * q) = if (i + 5 - j) ≤ 5 then (i + 5 - j) * q - d else ((i + 5 - j) - 5) * q - d := by
+      split_ifs <;> zify at * <;> norm_num at *;
+      · rw [ Nat.cast_sub, Nat.cast_sub ] <;> push_cast;
+        · rw [ Int.emod_eq_of_lt ] <;> norm_num [ Nat.cast_sub ( by linarith : j ≤ i + 5 ) ] <;> nlinarith;
+        · nlinarith only [ hd, hE₁, Nat.sub_add_cancel ( by linarith : j ≤ i + 5 ) ];
+        · nlinarith only [ hd, hj, ‹_› ];
+      · rw [ Nat.cast_sub ] <;> push_cast;
+        · rw [ Nat.cast_sub ] <;> push_cast;
+          · rw [ Nat.sub_sub, Nat.cast_sub ] <;> push_cast <;> try nlinarith only [ hd, hd1, hq15, ‹_› ] ;
+            rw [ Int.emod_eq_sub_self_emod ] ; ring_nf;
+            rw [ Int.emod_eq_of_lt ] <;> nlinarith only [ hd, hd1, hq15, ‹5 + j < i + 5›, hi, hj ];
+          · exact le_trans hd.le ( Nat.le_mul_of_pos_left _ ( Nat.sub_pos_of_lt ( by omega ) ) );
+        · nlinarith only [ hd, hj ];
+    split_ifs at h_cong <;> simp_all +decide only;
+    · interval_cases _ : i + 5 - j <;> simp_all +decide only;
+      · interval_cases i <;> interval_cases j <;> simp +decide at *;
+        grind;
+      · interval_cases i <;> interval_cases j <;> simp +decide at *; all_goals grind;
+      · interval_cases i <;> interval_cases j <;> simp_all +decide only;
+        · grind +qlia;
+        · grind;
+        · grind +splitIndPred;
+      · interval_cases i <;> interval_cases j <;> simp_all +decide only;
+        · grind;
+        · grind;
+        · grind +splitImp;
+        · grind;
+      · interval_cases i <;> interval_cases j <;> simp_all +decide only;
+        · grind;
+        · grind +qlia;
+        · grind;
+        · grind;
+        · grind;
+    · interval_cases _ : i + 5 - j <;> simp_all +decide only;
+      · interval_cases i <;> interval_cases j <;> simp_all +decide only; all_goals grind;
+      · interval_cases i <;> interval_cases j <;> simp_all +decide only; all_goals grind;
+      · interval_cases i <;> interval_cases j <;> simp_all +decide only; all_goals grind;
+      · interval_cases i <;> interval_cases j <;> simp_all +decide only;
+        grind
+  · -- even branch
+    unfold inD2;
+    unfold coordNorm
+    have hc : (i * q + (5 * q - (d + j * q))) % (5 * q) = (5 - (j + 5 - i) % 5) * q - d := by
+      zify;
+      rw [ Int.ofNat_sub, Int.ofNat_sub ] <;> norm_num;
+      · interval_cases i <;> interval_cases j <;> norm_num <;> ring_nf;
+        all_goals rw [ Int.emod_eq_sub_self_emod ] ; ring_nf;
+        any_goals rw [ Int.emod_eq_of_lt ] <;> linarith;
+        all_goals rw [ Int.emod_eq_add_self_emod ] ; ring_nf;
+        any_goals rw [ Int.emod_eq_of_lt ] <;> linarith;
+        · rw [ Int.emod_eq_add_self_emod ];
+          rw [ Int.emod_eq_of_lt ] <;> linarith;
+        · rw [ Int.emod_eq_add_self_emod ] ; ring_nf;
+          rw [ Int.emod_eq_of_lt ] <;> linarith;
+        · rw [ Int.emod_eq_add_self_emod ] ; ring_nf;
+          rw [ Int.emod_eq_of_lt ] <;> linarith;
+        · rw [ Int.emod_eq_add_self_emod ] ; ring_nf;
+          rw [ Int.emod_eq_of_lt ] <;> linarith;
+        · rw [ Int.emod_eq_add_self_emod ] ; ring_nf;
+          rw [ Int.emod_eq_of_lt ] <;> linarith;
+      · interval_cases i <;> interval_cases j <;> norm_num <;> linarith;
+      · nlinarith;
+    rcases k : ( j + 5 - i ) % 5 with ( _ | _ | _ | _ | _ | k ) <;> simp_all +arith +decide;
+    all_goals rw [ LineModel.fN ] ;
+    any_goals omega;
+    · rw [ min_eq_right ];
+      · lia;
+      · omega;
+    · split_ifs <;> omega;
+    · split_ifs <;> omega;
+    · split_ifs <;> omega;
+    · split_ifs <;> omega
 
 set_option maxHeartbeats 4000000 in
 omit [NeZero (nV q)] in
-theorem offset_nat (hq : Odd q) (hq15 : 15 ≤ q) (a b i j : ℕ)
+theorem offset_nat (hgood : Good q) (a b i j : ℕ)
     (hab : a < b) (hb : b < q) (hi : i < 5) (hj : j < 5) :
     ((j + 5 - i) % 5 = LineModel.fN q (b - a)) ↔
       inD2 q (coordNorm q (a + i * q) (b + j * q)) := by
@@ -136,24 +142,33 @@ theorem offset_nat (hq : Odd q) (hq15 : 15 ≤ q) (a b i j : ℕ)
       omega
     rw [hinner]
   rw [hrw]
-  exact offset_nat_core q hq hq15 (b - a) i j (by omega) (by omega) hi hj
+  exact offset_nat_core q hgood (b - a) i j (by omega) (by omega) hi hj
 
-/-
-Within-chain rule (natural-number core): two indices `i ≠ j` in the same chain `a`
-are adjacent iff their offset is `±1` in `ZMod 5`.
--/
+/- Within-chain rule (natural-number core): two indices `i ≠ j` in the same chain `a` are
+adjacent iff their offset is `±1` in `ZMod 5`.  Odd and even use different arithmetic. -/
 set_option maxHeartbeats 4000000 in
 omit [NeZero (nV q)] in
-theorem within_nat (hq : Odd q) (hq15 : 15 ≤ q) (a i j : ℕ)
+theorem within_nat (hgood : Good q) (a i j : ℕ)
     (ha : a < q) (hi : i < 5) (hj : j < 5) (hij : i ≠ j) :
     inD2 q (coordNorm q (a + i * q) (a + j * q)) ↔
       ((i + 5 - j) % 5 = 1 ∨ (i + 5 - j) % 5 = 4) := by
-  obtain ⟨ k, rfl ⟩ := hq;
-  unfold inD2 coordNorm;
-  rw [ show a + i * ( 2 * k + 1 ) + ( 5 * ( 2 * k + 1 ) - ( a + j * ( 2 * k + 1 ) ) ) = ( i + 5 - j ) * ( 2 * k + 1 ) by nlinarith only [ Nat.sub_add_cancel ( show j ≤ i + 5 from by linarith ), Nat.sub_add_cancel ( show a + j * ( 2 * k + 1 ) ≤ 5 * ( 2 * k + 1 ) from by nlinarith ) ] ];
-  rw [ Nat.mul_mod_mul_right ];
-  interval_cases i <;> interval_cases j <;> simp +decide at hij ⊢;
-  all_goals omega
+  rcases hgood with ⟨hq, hq15⟩ | ⟨hq, hq18⟩
+  · -- odd branch
+    obtain ⟨ k, rfl ⟩ := hq;
+    unfold inD2 coordNorm;
+    rw [ show a + i * ( 2 * k + 1 ) + ( 5 * ( 2 * k + 1 ) - ( a + j * ( 2 * k + 1 ) ) ) = ( i + 5 - j ) * ( 2 * k + 1 ) by nlinarith only [ Nat.sub_add_cancel ( show j ≤ i + 5 from by linarith ), Nat.sub_add_cancel ( show a + j * ( 2 * k + 1 ) ≤ 5 * ( 2 * k + 1 ) from by nlinarith ) ] ];
+    rw [ Nat.mul_mod_mul_right ];
+    interval_cases i <;> interval_cases j <;> simp +decide at hij ⊢;
+    all_goals omega
+  · -- even branch
+    unfold coordNorm;
+    rw [ show a + i * q + ( 5 * q - ( a + j * q ) ) = ( i + 5 - j ) * q by
+          zify;
+          rw [ Nat.cast_sub, Nat.cast_sub ] <;> push_cast <;> nlinarith ];
+    rw [ show ( i + 5 - j ) * q % ( 5 * q ) = ( i + 5 - j ) % 5 * q by
+          norm_num [ Nat.mul_mod_mul_right ] ];
+    interval_cases i <;> interval_cases j <;> simp +decide [ inD2 ] at hij ⊢;
+    all_goals omega
 
 /-- The column of `s` at chain `a`: the `ZMod 5` indices of vertices of `s` whose chain
 (`val % q`) equals `a`. -/
@@ -190,10 +205,8 @@ theorem zmod5_offset (i j : ℕ) (hi : i < 5) (hj : j < 5) :
     ((i : ZMod 5) - (j : ZMod 5)) = (((i + 5 - j) % 5 : ℕ) : ZMod 5) := by
   interval_cases i <;> interval_cases j <;> decide
 
-/-
-The columns partition `s`: the total number of points equals `s.card`.
--/
-theorem colOf_card_sum (hq15 : 15 ≤ q) (s : Finset (ZMod (nV q))) :
+/-- The columns partition `s`: the total number of points equals `s.card`. -/
+theorem colOf_card_sum (h15 : 15 ≤ q) (s : Finset (ZMod (nV q))) :
     (∑ a ∈ Finset.range q, (colOf q s a).card) = s.card := by
   have h_card_eq_sum_card_fiberwise : s.card = ∑ a ∈ Finset.range q, (s.filter (fun v => v.val % q = a)).card := by
     rw [ ← Finset.card_eq_sum_card_fiberwise ];
@@ -217,10 +230,8 @@ theorem noadj_coord (s : Finset (ZMod (nV q)))
   rw [G2_adj_coord q v.val w.val hvlt hwlt hne] at hnadj
   simpa using hnadj
 
-/-
-Each column is `C₅`-independent.
--/
-theorem colOf_indep (hq : Odd q) (hq15 : 15 ≤ q) (s : Finset (ZMod (nV q)))
+/-- Each column is `C₅`-independent. -/
+theorem colOf_indep (hgood : Good q) (s : Finset (ZMod (nV q)))
     (hna : ∀ x ∈ s, ∀ y ∈ s, x ≠ y → ¬ (G2 q).Adj x y) (a : ℕ) :
     LineModel.C5indep (colOf q s a) := by
   intro i hi j hj; unfold colOf at *; simp_all +decide [ Finset.mem_image ] ;
@@ -232,14 +243,12 @@ theorem colOf_indep (hq : Odd q) (hq15 : 15 ≤ q) (s : Finset (ZMod (nV q)))
       grind;
     have h_no_adj : ¬ inD2 q (coordNorm q v.val w.val) := by
       apply noadj_coord q s hna v w hv₁ hw₁ h_ne;
-    have := within_nat q hq hq15 a ( v.val / q ) ( w.val / q ) ( show a < q from by linarith [ Nat.mod_lt v.val ( by linarith : 0 < q ) ] ) ( idx_lt5 q v ) ( idx_lt5 q w ) h_eq; simp_all +decide [ coordNorm ] ;
+    have := within_nat q hgood a ( v.val / q ) ( w.val / q ) ( show a < q from by linarith [ Nat.mod_lt v.val ( hq_pos q ) ] ) ( idx_lt5 q v ) ( idx_lt5 q w ) h_eq; simp_all +decide [ coordNorm ] ;
     rw [ show v.val = a + v.val / q * q by linarith [ Nat.mod_add_div v.val q ], show w.val = a + w.val / q * q by linarith [ Nat.mod_add_div w.val q ] ] at h_no_adj; simp_all +decide ;
     have := idx_lt5 q v; have := idx_lt5 q w; interval_cases v.val / q <;> interval_cases w.val / q <;> trivial;
 
-/-
-The cross-chain constraint holds.
--/
-theorem colOf_cross (hq : Odd q) (hq15 : 15 ≤ q) (s : Finset (ZMod (nV q)))
+/-- The cross-chain constraint holds. -/
+theorem colOf_cross (hgood : Good q) (s : Finset (ZMod (nV q)))
     (hna : ∀ x ∈ s, ∀ y ∈ s, x ≠ y → ¬ (G2 q).Adj x y) (a b : ℕ)
     (hab : a < b) (hb : b < q) :
     ∀ i ∈ colOf q s a, ∀ j ∈ colOf q s b, (j - i : ZMod 5) ≠ LineModel.ftrue q (b - a) := by
@@ -252,7 +261,7 @@ theorem colOf_cross (hq : Odd q) (hq15 : 15 ≤ q) (s : Finset (ZMod (nV q)))
     apply noadj_coord q s hna v w hv₁ hw₁ hvw;
   have hno_adj' : ¬ inD2 q (coordNorm q (a + (v.val / q) * q) (b + (w.val / q) * q)) := by
     convert hno_adj using 2 ; rw [ ← hv₂.1, ← hw₂.1 ] ; rw [ Nat.mod_add_div' ] ; rw [ Nat.mod_add_div' ] ;
-  have := offset_nat q hq hq15 a b (v.val / q) (w.val / q) hab hb (idx_lt5 q v) (idx_lt5 q w);
+  have := offset_nat q hgood a b (v.val / q) (w.val / q) hab hb (idx_lt5 q v) (idx_lt5 q w);
   have h_cast : ∀ m n : ℕ, m < 5 → n < 5 → (m : ZMod 5) = (n : ZMod 5) → m = n := by
     intro m n hm hn h; interval_cases m <;> interval_cases n <;> simp +decide at h ⊢;
   have := h_cast ( ( w.val / q + 5 - v.val / q ) % 5 ) ( LineModel.fN q ( b - a ) ) ( Nat.mod_lt _ ( by decide ) ) ( by unfold LineModel.fN; split_ifs <;> omega ) ; simp_all +decide [ LineModel.ftrue_eq_fN ] ;
@@ -261,7 +270,8 @@ theorem colOf_cross (hq : Odd q) (hq15 : 15 ≤ q) (s : Finset (ZMod (nV q)))
   · exact idx_lt5 q w;
   · exact idx_lt5 q v
 
-theorem G2_no_indep (hq : Odd q) (hq15 : 15 ≤ q) : (G2 q)ᶜ.CliqueFree (q + 2) := by
+/-- **Independence bound.**  `G2 q` has no independent set of size `q + 2`. -/
+theorem G2_no_indep (hgood : Good q) : (G2 q)ᶜ.CliqueFree (q + 2) := by
   intro s hs
   obtain ⟨hclique, hcard⟩ := hs
   have hna : ∀ x ∈ s, ∀ y ∈ s, x ≠ y → ¬ (G2 q).Adj x y := by
@@ -269,10 +279,10 @@ theorem G2_no_indep (hq : Odd q) (hq15 : 15 ≤ q) : (G2 q)ᶜ.CliqueFree (q + 2
     have := hclique hx hy hxy
     rw [SimpleGraph.compl_adj] at this
     exact this.2
-  have hle := LineModel.cyclic_lemma q hq15 (colOf q s)
-    (colOf_indep q hq hq15 s hna)
-    (fun a b hab hb => colOf_cross q hq hq15 s hna a b hab hb)
-  rw [colOf_card_sum q hq15 s, hcard] at hle
+  have hle := LineModel.cyclic_lemma q hgood.le15 (colOf q s)
+    (colOf_indep q hgood s hna)
+    (fun a b hab hb => colOf_cross q hgood s hna a b hab hb)
+  rw [colOf_card_sum q hgood.le15 s, hcard] at hle
   omega
 
-end Conjecture2
+end DoublySaturated

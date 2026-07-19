@@ -1,11 +1,18 @@
 import Mathlib
 
-namespace Conjecture2
+namespace DoublySaturated
 
-/-! # Definitions for Conjecture 2 (doubly saturated R(3,t)-good circulant graphs)
+/-! # Definitions for the unified doubly saturated R(3,t)-good circulant theorem
 
-Following Przybocki–Mackey–Heule–Subercaseaux (arXiv:2604.21187) and the style of
-their Theorem 1 formalization.
+Following Przybocki–Mackey–Heule–Subercaseaux (arXiv:2604.21187) and the style of their
+Theorem 1 formalization.  This is the merge of the two formerly-parallel developments
+`Conjecture2` (odd `q ≥ 15`) and `EvenTheorem` (even `q ≥ 18`) into a single namespace.
+
+The two developments were file-for-file parallel; their definitions were syntactically
+identical except for the upper bound in `inD2` (`2*d ≤ 5*q - 1` odd vs `2*d ≤ 5*q` even),
+which define the *same* graph for odd `q` since `2*d` is even and `5*q` is odd.  We keep the
+single even-style bound `2*d ≤ 5*q` (equivalently `d ≤ ⌊5q/2⌋`), which is correct for both
+parities, and dispatch the parity-dependent proofs on the predicate `Good` below.
 -/
 
 section RamseyDefs
@@ -38,31 +45,31 @@ variable (q : ℕ)
 /-- Number of vertices: n = 5q (with q = t - 2, so n = 5t - 10). -/
 abbrev nV : ℕ := 5 * q
 
-/-- The distance set of Conjecture 2, expressed with q = t - 2 (q odd, q ≥ 15):
-    D = {q-2, q-1} ∪ [q+3, (3q-3)/2] ∪ {(3q+1)/2} ∪ {2q}.
-    (In the paper's t-form: [t-4, t-3] ∪ [t+1, (3t-9)/2] ∪ {(3t-5)/2} ∪ {2t-4}.) -/
-def inD (d : ℕ) : Prop :=
-  d = q - 2 ∨ d = q - 1 ∨ (q + 3 ≤ d ∧ 2 * d ≤ 3 * q - 3) ∨ 2 * d = 3 * q + 1 ∨ d = 2 * q
-
 /-- The multiplier-2 normal form of the distance set:
-    D₂ = {q} ∪ {2q-4, 2q-2, 2q-1} ∪ {2q+3} ∪ [2q+5, (5q-1)/2]. -/
+    D₂ = {q} ∪ {2q-4, 2q-2, 2q-1} ∪ {2q+3} ∪ [2q+5, ⌊5q/2⌋].
+    The interval upper bound `2*d ≤ 5*q` is correct for both parities: for odd `q` it is
+    equivalent to `2*d ≤ 5*q - 1` (since `2*d` is even and `5*q` odd). -/
 def inD2 (d : ℕ) : Prop :=
   d = q ∨ d = 2 * q - 4 ∨ d = 2 * q - 2 ∨ d = 2 * q - 1 ∨ d = 2 * q + 3 ∨
-    (2 * q + 5 ≤ d ∧ 2 * d ≤ 5 * q - 1)
+    (2 * q + 5 ≤ d ∧ 2 * d ≤ 5 * q)
 
-instance : DecidablePred (inD q) := fun _ => by unfold inD; infer_instance
 instance : DecidablePred (inD2 q) := fun _ => by unfold inD2; infer_instance
 
 variable [NeZero (nV q)]
 
-/-- The Conjecture 2 circulant graph on ℤ/(5q)ℤ. -/
-def G : SimpleGraph (ZMod (nV q)) :=
-  SimpleGraph.fromRel (fun x y => inD q (cyclicNorm (nV q) (x - y)))
-
-/-- The isomorphic normal-form graph. -/
+/-- The normal-form circulant graph on ℤ/(5q)ℤ. -/
 def G2 : SimpleGraph (ZMod (nV q)) :=
   SimpleGraph.fromRel (fun x y => inD2 q (cyclicNorm (nV q) (x - y)))
 
 end CirculantDefs
 
-end Conjecture2
+/-- The admissible parameter range for the unified theorem: `q` odd and `≥ 15`, or `q` even
+and `≥ 18`.  (In `t = q + 2` terms: `t ≥ 17`, `t ≠ 18`.)  Every parity-dependent lemma below
+takes `Good q` and dispatches to the odd or even argument. -/
+def Good (q : ℕ) : Prop := (Odd q ∧ 15 ≤ q) ∨ (Even q ∧ 18 ≤ q)
+
+/-- Every good `q` is `≥ 15`. -/
+theorem Good.le15 {q : ℕ} (h : Good q) : 15 ≤ q := by
+  rcases h with ⟨_, h⟩ | ⟨_, h⟩ <;> omega
+
+end DoublySaturated
