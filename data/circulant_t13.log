@@ -1,0 +1,120 @@
+n=20 t=13 candidates=12
+t=13 checked=12 ds=0
+n=21 t=13 candidates=9
+t=13 checked=9 ds=0
+n=22 t=13 candidates=11
+t=13 checked=11 ds=0
+n=23 t=13 candidates=11
+t=13 checked=11 ds=0
+n=24 t=13 candidates=12
+t=13 checked=12 ds=0
+n=25 t=13 candidates=12
+t=13 checked=12 ds=0
+n=26 t=13 candidates=27
+t=13 checked=27 ds=0
+n=27 t=13 candidates=9
+t=13 checked=9 ds=0
+n=28 t=13 candidates=34
+t=13 checked=34 ds=0
+n=29 t=13 candidates=35
+t=13 checked=35 ds=0
+n=30 t=13 candidates=30
+t=13 checked=30 ds=0
+n=31 t=13 candidates=45
+t=13 checked=45 ds=0
+n=32 t=13 candidates=54
+t=13 checked=54 ds=0
+n=33 t=13 candidates=20
+t=13 checked=20 ds=0
+n=34 t=13 candidates=60
+t=13 checked=60 ds=0
+n=35 t=13 candidates=55
+t=13 checked=55 ds=0
+n=36 t=13 candidates=55
+t=13 checked=55 ds=0
+n=37 t=13 candidates=90
+t=13 checked=90 ds=0
+n=38 t=13 candidates=90
+t=13 checked=90 ds=0
+n=39 t=13 candidates=81
+t=13 checked=81 ds=0
+n=40 t=13 candidates=147
+t=13 checked=147 ds=0
+n=41 t=13 candidates=104
+t=13 checked=104 ds=0
+n=42 t=13 candidates=108
+t=13 checked=108 ds=0
+n=43 t=13 candidates=126
+t=13 checked=126 ds=0
+n=44 t=13 candidates=161
+t=13 checked=161 ds=0
+n=45 t=13 candidates=102
+t=13 checked=102 ds=0
+n=46 t=13 candidates=220
+t=13 checked=220 ds=0
+n=47 t=13 candidates=184
+t=13 checked=184 ds=0
+n=48 t=13 candidates=198
+t=13 checked=198 ds=0
+n=49 t=13 candidates=210
+t=13 checked=210 ds=0
+n=50 t=13 candidates=285
+t=13 checked=285 ds=0
+n=51 t=13 candidates=236
+t=13 checked=236 ds=0
+n=52 t=13 candidates=210
+t=13 checked=210 ds=0
+n=53 t=13 candidates=208
+t=13 checked=208 ds=0
+n=54 t=13 candidates=81
+t=13 checked=81 ds=0
+n=55 t=13 candidates=209
+DS 55 9 16 19 21 22 26
+DS 55 8 11 13 17 18 23
+DS 55 8 11 12 13 18 27
+DS 55 6 19 21 22 24 26
+DS 55 6 14 21 22 24 26
+DS 55 6 9 19 21 22 26
+DS 55 4 9 16 19 21 22
+DS 55 4 6 9 14 21 22
+DS 55 3 11 13 17 18 23
+DS 55 3 11 12 13 17 18
+DS 55 3 7 11 12 13 27
+DS 55 3 7 11 12 13 17
+DS 55 2 8 11 18 23 27
+DS 55 2 8 11 17 18 23
+DS 55 2 7 8 11 23 27
+DS 55 2 7 8 11 12 27
+DS 55 2 3 7 11 17 23
+DS 55 2 3 7 11 12 27
+DS 55 1 16 19 22 24 26
+DS 55 1 6 14 22 24 26
+DS 55 1 4 14 16 22 24
+DS 55 1 4 9 16 19 22
+DS 55 1 4 9 14 16 22
+DS 55 1 4 6 14 22 24
+t=13 checked=209 ds=24
+n=56 t=13 candidates=84
+t=13 checked=84 ds=0
+n=57 t=13 candidates=81
+t=13 checked=81 ds=0
+n=58 t=13 candidates=0
+t=13 checked=0 ds=0
+n=59 t=13 candidates=87
+t=13 checked=87 ds=0
+n=60 t=13 candidates=0
+t=13 checked=0 ds=0
+n=61 t=13 candidates=30
+t=13 checked=30 ds=0
+n=62 t=13 candidates=0
+t=13 checked=0 ds=0
+n=63 t=13 candidates=0
+t=13 checked=0 ds=0
+n=64 t=13 candidates=0
+t=13 checked=0 ds=0
+n=65 t=13 candidates=0
+t=13 checked=0 ds=0
+n=66 t=13 candidates=0
+t=13 checked=0 ds=0
+n=67 t=13 candidates=0
+t=13 checked=0 ds=0

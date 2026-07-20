@@ -83,13 +83,19 @@ Even case and beyond:
 
 ## Computational results (`data/`)
 
+* `circulant_t11.log` — exhaustive sweep, $t = 11$: doubly saturated $R(3,11)$-good
+  circulants exist exactly at $n = 45$ (6 distance sets), $n \le 49$ (complete since
+  $R(3,11) \le 50$).
+* `circulant_t13.log` — exhaustive sweep, $t = 13$: doubly saturated $R(3,13)$-good
+  circulants exist exactly at $n = 55$ (24 distance sets), $n \le 67$ (complete since
+  $R(3,13) \le 68$).
+* `circulant_t15.log` — exhaustive sweep, $t = 15$: solutions exactly at
+  $n \in \{65, 66, 69, 71\}$ ($n \le 87$, complete since $R(3,15) \le 88$). Together with
+  $t = 11, 13$ above, this completes the odd side: **every odd $t \ge 3$ admits a doubly
+  saturated $R(3,t)$-good graph.**
 * `circulant_t18.log` — exhaustive sweep, $t = 18$: doubly saturated $R(3,18)$-good
   circulants exist exactly at $n \in \{87, 88, 89, 92, 94\}$ (28/40/22/44/23 distance
   sets; 1/2/1/2/1 classes up to multiplier equivalence), $n \le 108$.
-* `circulant_t15.log` — exhaustive sweep, $t = 15$: solutions exactly at
-  $n \in \{65, 66, 69, 71\}$ ($n \le 87$, complete since $R(3,15) \le 88$); with
-  $t = 11, 13$ (earlier sweeps) this completes the odd side: **every odd $t \ge 3$ admits
-  a doubly saturated $R(3,t)$-good graph.**
 
 Status of the two remaining cases of Conjecture 1 for $s = 3$:
 * $t = 12, 14$: provably **no circulant** doubly saturated graph exists (exhaustive over
