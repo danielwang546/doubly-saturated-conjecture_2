@@ -138,14 +138,3 @@ bitset checker, end-to-end for even $q \in [18, 152]$ and the sweeps below).
 * `r5_blockcirc_hits.{g6,index.txt}` — the doubly saturated $R(5,6)$ and
   $R(5,7)$ bicirculant classes (complete windowed classification at
   $n = 38/40/42$, and the $t=7$ classes incl. the $n=46$ minimum).
-
-Status of the remaining $s=3$ cases of Conjecture 1:
-* $t = 12, 14$: provably **no circulant** doubly saturated graph exists
-  (exhaustive over all admissible orders). Existence of non-circulant examples
-  is open. A complete SAT encoding for two-copy doubling over the 191 maximal
-  Ramsey$(3,7)$-graphs on 22 vertices ($t=12$) ran inconclusively; the $t=14$
-  analog awaits larger compute.
-* $t = 16$: a sporadic doubly saturated $R(3,16)$-good circulant exists on
-  $70 = 5t-10$ vertices, $\mathrm{Circ}(70, \{5,15,16,24,25,28,34,35\})$ — the
-  parity double of the unique 35-vertex $R(3,9)$ graph ($t = 4, 6$: none exist;
-  $t = 8, 10$: non-circulant examples exist [arXiv:2604.21187]).
