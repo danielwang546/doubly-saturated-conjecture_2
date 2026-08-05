@@ -130,6 +130,15 @@ bitset checker, end-to-end for even $q \in [18, 152]$ and the sweeps below).
 * `circulant_t18.log` — exhaustive, $t=18$: solutions exactly at
   $n \in \{87, 88, 89, 92, 94\}$ ($n \le 108$).
 
+* `r5_hits.{g6,index.txt}` — all 118 known doubly saturated $R(5,t)$-good
+  circulant classes, $t = 5..10$ (one graph6 line per multiplier class, with
+  parameters, degrees, and $\alpha/\omega$ in the index), from the exhaustive
+  and grammar sweeps behind Theorem B; includes the $t=9$ population at
+  $n = 70..90$ and the $t=8,10$ extremal graphs.
+* `r5_blockcirc_hits.{g6,index.txt}` — the doubly saturated $R(5,6)$ and
+  $R(5,7)$ bicirculant classes (complete windowed classification at
+  $n = 38/40/42$, and the $t=7$ classes incl. the $n=46$ minimum).
+
 Status of the remaining $s=3$ cases of Conjecture 1:
 * $t = 12, 14$: provably **no circulant** doubly saturated graph exists
   (exhaustive over all admissible orders). Existence of non-circulant examples
