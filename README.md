@@ -33,6 +33,10 @@ $\min(x-y \bmod n,\ y-x \bmod n)$ lies in the *distance set*
 $D \subseteq [1, \lfloor n/2 \rfloor]$. A **bicirculant** $(m;\, S_0, S_1, C)$
 consists of two circulant blocks on $\mathbb{Z}_m$ (distance sets $S_0$,
 $S_1$) joined by cross edges $(0,i) \sim (1,j)$ iff $j - i \in C$.
+Equivalently, a bicirculant is exactly a block circulant graph with blocks
+of size $2$: ordering the vertices as the $m$ pairs $((0,i), (1,i))$, the
+adjacency matrix is a circulant arrangement of $2 \times 2$ blocks, the
+block coupling pair $i$ to pair $j$ depending only on $j - i \bmod m$.
 Throughout, $q := t - 2$.
 
 ## Results at a glance

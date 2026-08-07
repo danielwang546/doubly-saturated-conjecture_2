@@ -14,7 +14,9 @@ sidecars.
   giving the construction parameters: `t=.. n=.. deg=.. D=[..]` for
   circulants Circ(n, D), and `m= S0= S1= C=` for bicirculants (two circulant
   blocks on Z_m with distance sets S0, S1, joined by cross edges
-  (0,i)~(1,j) iff j−i ∈ C). Each line is one multiplier class — one
+  (0,i)~(1,j) iff j−i ∈ C; equivalently, a block circulant graph with
+  blocks of size 2 — the adjacency matrix is a circulant arrangement of
+  2×2 blocks indexed by j−i mod m). Each line is one multiplier class — one
   representative per orbit under the maps x ↦ ux, gcd(u, n) = 1, which
   always yield isomorphic circulants.
 * `.log` — search logs: for each order `n`, the number of candidates
