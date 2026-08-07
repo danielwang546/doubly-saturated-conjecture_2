@@ -277,7 +277,7 @@ Conjecture 2. $\blacksquare$
 ## Appendix: what was machine-verified
 
 All finite computations referenced above were performed and cross-checked by scripts in this
-repository:
+repository (in `verification/`):
 
 * `chain_model.py` — verifies the pentagon-decomposition rule table $f$ against the literal
   adjacency of $\mathrm{Circ}(5q, D_2)$ for several $q$ (all $\delta \in [1,q-1]$, all offsets).

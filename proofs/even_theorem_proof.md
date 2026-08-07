@@ -220,7 +220,7 @@ $R(3,t)$-good graph on $5t - 10$ vertices, for every even $t \ge 20$. $\blacksqu
 
 ## Appendix: machine verification
 
-The script `even_verify.py` (companion to this proof) checks, for every even
+The script `even_verify.py` (in `verification/`; companion to this proof) checks, for every even
 $Q \in [18, 100]$: the $f$-table of §2.1 against the literal adjacency of
 $\mathrm{Circ}(5Q, D)$; sum-freeness of $A$ (P1); every maximality witness of §3; and every
 deletion template of §4, including that the unique violating pair is the deleted edge and the
